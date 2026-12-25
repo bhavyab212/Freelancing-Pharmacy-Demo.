@@ -9,15 +9,25 @@ export interface DbInstance {
 }
 
 export function openDatabase(dbPath: string): DbInstance {
-  const dir = path.dirname(dbPath);
-  if (dbPath !== ':memory:' && !fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  let targetPath = dbPath;
+  let raw: DatabaseSync;
+  try {
+    const dir = path.dirname(targetPath);
+    if (targetPath !== ':memory:' && !fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    raw = new DatabaseSync(targetPath);
+  } catch (err) {
+    console.warn(`Failed to open SQLite at ${targetPath}, falling back to :memory:`, err);
+    targetPath = ':memory:';
+    raw = new DatabaseSync(':memory:');
   }
-  const raw = new DatabaseSync(dbPath);
   raw.exec('PRAGMA foreign_keys = ON;');
-  raw.exec('PRAGMA journal_mode = WAL;');
-  raw.exec('PRAGMA busy_timeout = 5000;');
-  raw.exec('PRAGMA synchronous = NORMAL;');
+  if (targetPath !== ':memory:') {
+    raw.exec('PRAGMA journal_mode = WAL;');
+    raw.exec('PRAGMA busy_timeout = 5000;');
+    raw.exec('PRAGMA synchronous = NORMAL;');
+  }
 
   return {
     raw,
