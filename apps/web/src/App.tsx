@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AuthProvider, useAuth } from './lib/auth';
+import { AuthProvider } from './lib/auth';
 import { ToastProvider } from './components/Toast';
 import { AppShell } from './components/AppShell';
 import { LandingPage } from './pages/LandingPage';
@@ -10,7 +10,6 @@ import { MedicinesPage } from './pages/MedicinesPage';
 import { MedicineDetailPage } from './pages/MedicineDetailPage';
 import { StoreInfoPage } from './pages/StoreInfoPage';
 import { ContactPage } from './pages/ContactPage';
-import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { StockAnalysisPage } from './pages/StockAnalysisPage';
@@ -25,35 +24,10 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 15000,
-      retry: 1,
+      retry: 0,
     },
   },
 });
-
-function AdminEntry() {
-  const { user, loading } = useAuth();
-  if (loading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--muted)' }}>
-        Loading Admin Portal...
-      </div>
-    );
-  }
-  return user ? <Navigate to="/dashboard" replace /> : <LoginPage />;
-}
-
-function ProtectedRoutes() {
-  const { user, loading } = useAuth();
-  if (loading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--muted)' }}>
-        Loading Sharma Medical Store...
-      </div>
-    );
-  }
-  if (!user) return <Navigate to="/admin" replace />;
-  return <AppShell />;
-}
 
 export function App() {
   return (
@@ -69,9 +43,12 @@ export function App() {
               <Route path="/medicines/:id" element={<MedicineDetailPage />} />
               <Route path="/store-info" element={<StoreInfoPage />} />
               <Route path="/contact" element={<ContactPage />} />
-              <Route path="/admin" element={<AdminEntry />} />
-              <Route path="/login" element={<Navigate to="/admin" replace />} />
-              <Route element={<ProtectedRoutes />}>
+
+              {/* Auth disabled: /admin and /login open the dashboard directly */}
+              <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+
+              <Route element={<AppShell />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/inventory" element={<InventoryPage />} />
                 <Route path="/inventory/analysis" element={<StockAnalysisPage />} />

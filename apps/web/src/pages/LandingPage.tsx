@@ -8,6 +8,7 @@ import {
   Phone, LayoutDashboard, Youtube, Instagram, Send, Facebook,
 } from 'lucide-react';
 import { formatInr } from '@sharma/shared';
+import { api } from '../lib/api';
 import { Modal } from '../components/ui';
 import { CategoryArtwork } from '../components/CategoryArtwork';
 import '../styles/landing.css';
@@ -103,23 +104,14 @@ export function LandingPage() {
 
   const { data: liveSuggest } = useQuery({
     queryKey: ['public-suggest', searchInput.trim()],
-    queryFn: async () => {
-      const res = await fetch(`/api/v1/public/catalog?search=${encodeURIComponent(searchInput.trim())}&limit=6`);
-      if (!res.ok) return { medicines: [] };
-      return res.json();
-    },
+    queryFn: () => api(`/public/catalog?search=${encodeURIComponent(searchInput.trim())}&limit=6`),
     enabled: searchInput.trim().length >= 1,
   });
 
   const { data, isLoading } = useQuery({
     queryKey: ['public-catalog', searchQuery, activeCategory, showAllMeds],
-    queryFn: async () => {
-      const res = await fetch(
-        `/api/v1/public/catalog?search=${encodeURIComponent(searchQuery)}&category=${encodeURIComponent(activeCategory)}&limit=${showAllMeds ? 60 : 8}`
-      );
-      if (!res.ok) throw new Error('Failed to load catalogue');
-      return res.json();
-    },
+    queryFn: () =>
+      api(`/public/catalog?search=${encodeURIComponent(searchQuery)}&category=${encodeURIComponent(activeCategory)}&limit=${showAllMeds ? 60 : 8}`),
   });
 
   const handleSearch = (e: React.FormEvent) => {

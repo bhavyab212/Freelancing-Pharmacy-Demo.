@@ -1,30 +1,8 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "api": {
-      "root": "apps/api",
-      "framework": "fastify",
-      "buildCommand": "npm run build -w @sharma/shared && npm run build"
-    },
-    "web": {
-      "root": "apps/web",
-      "framework": "vite",
-      "buildCommand": "npm run build -w @sharma/shared && npm run build",
-      "outputDirectory": "dist"
-    }
-  },
+  "buildCommand": "npm run build -w @sharma/shared && npm run build -w @sharma/web",
+  "outputDirectory": "apps/web/dist",
+  "framework": "vite",
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "api"
-      }
-    },
-    {
-      "source": "/(.*)",
-      "destination": {
-        "service": "web"
-      }
-    }
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

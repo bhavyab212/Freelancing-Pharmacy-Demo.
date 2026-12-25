@@ -6,18 +6,14 @@ import {
 } from 'lucide-react';
 import { formatInr } from '@sharma/shared';
 import { PublicLayout, getMedicineImage } from '../components/PublicLayout';
-import { formatDateIst } from '../lib/api';
+import { api, formatDateIst } from '../lib/api';
 
 export function MedicineDetailPage() {
   const { id } = useParams<{ id: string }>();
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['public-med-detail', id],
-    queryFn: async () => {
-      const res = await fetch(`/api/v1/public/catalog/${encodeURIComponent(id ?? '')}`);
-      if (!res.ok) throw new Error('Medicine not found');
-      return res.json();
-    },
+    queryFn: () => api(`/public/catalog/${encodeURIComponent(id ?? '')}`),
     enabled: Boolean(id),
   });
 

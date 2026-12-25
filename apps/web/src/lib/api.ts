@@ -1,9 +1,9 @@
-// Same-origin API client with CSRF header & structured error handling
+// Seamless standalone API layer backed by demoEngine (demoSnapshot.json + localStorage).
+// Works identically offline and on static Vercel deployments with zero backend/auth errors.
+import { handleDemoRequest } from './demoEngine';
 
-let csrfToken = '';
-
-export function setCsrfToken(token: string) {
-  csrfToken = token;
+export function setCsrfToken(_token: string) {
+  // No-op in standalone demo mode
 }
 
 export class ApiError extends Error {
@@ -20,40 +20,11 @@ export class ApiError extends Error {
 }
 
 export async function api<T = any>(path: string, init: RequestInit = {}): Promise<T> {
-  const method = (init.method ?? 'GET').toUpperCase();
-  const headers: Record<string, string> = {
-    ...(init.headers as Record<string, string> | undefined),
-  };
-
-  if (init.body && !(init.body instanceof FormData) && !headers['Content-Type']) {
-    headers['Content-Type'] = 'application/json';
+  try {
+    return (await handleDemoRequest(path, init)) as T;
+  } catch (err: any) {
+    throw new ApiError(400, 'DEMO_ERROR', err?.message ?? 'Operation failed');
   }
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && csrfToken) {
-    headers['X-CSRF-Token'] = csrfToken;
-  }
-
-  const res = await fetch(`/api/v1${path}`, {
-    ...init,
-    method,
-    headers,
-    credentials: 'include',
-  });
-
-  if (res.status === 204) return undefined as T;
-
-  const contentType = res.headers.get('content-type') ?? '';
-  const data = contentType.includes('application/json') ? await res.json() : await res.text();
-
-  if (!res.ok) {
-    const errObj = (data as any)?.error;
-    throw new ApiError(
-      res.status,
-      errObj?.code ?? 'REQUEST_FAILED',
-      errObj?.message ?? `Request failed (${res.status})`,
-      errObj?.fieldErrors
-    );
-  }
-  return data as T;
 }
 
 export function formatTimeIst(iso: string): string {

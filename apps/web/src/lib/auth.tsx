@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import type { Permission, Role } from '@sharma/shared';
-import { api, setCsrfToken } from './api';
+import { getDemoAuthPayload } from './demoEngine';
 
 export interface AuthUser {
   id: string;
@@ -33,8 +33,8 @@ export interface StoreInfo {
 }
 
 interface AuthContextValue {
-  user: AuthUser | null;
-  store: StoreInfo | null;
+  user: AuthUser;
+  store: StoreInfo;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -45,54 +45,29 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [store, setStore] = useState<StoreInfo | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initial = getDemoAuthPayload();
+  const [user, setUser] = useState<AuthUser>(initial.user as AuthUser);
+  const [store, setStore] = useState<StoreInfo>(initial.store as StoreInfo);
 
   const refresh = async () => {
-    try {
-      const res = await api<{ user: AuthUser; store: StoreInfo; csrfToken: string }>('/auth/me');
-      setUser(res.user);
-      setStore(res.store);
-      setCsrfToken(res.csrfToken);
-    } catch {
-      setUser(null);
-      setStore(null);
-      setCsrfToken('');
-    } finally {
-      setLoading(false);
-    }
+    const next = getDemoAuthPayload();
+    setUser(next.user as AuthUser);
+    setStore(next.store as StoreInfo);
   };
 
-  useEffect(() => {
-    refresh();
-  }, []);
-
-  const login = async (email: string, password: string) => {
-    const res = await api<{ user: AuthUser; store: StoreInfo; csrfToken: string }>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-    setUser(res.user);
-    setStore(res.store);
-    setCsrfToken(res.csrfToken);
+  const login = async (_email: string, _password: string) => {
+    await refresh();
   };
 
   const logout = async () => {
-    try {
-      await api('/auth/logout', { method: 'POST' });
-    } catch {
-      // ignore
-    }
-    setUser(null);
-    setStore(null);
-    setCsrfToken('');
+    // Auth is disabled in open demo mode; keep owner active
+    await refresh();
   };
 
-  const can = (perm: Permission) => Boolean(user?.permissions?.includes(perm));
+  const can = (_perm: Permission) => true;
 
   return (
-    <AuthContext.Provider value={{ user, store, loading, login, logout, refresh, can }}>
+    <AuthContext.Provider value={{ user, store, loading: false, login, logout, refresh, can }}>
       {children}
     </AuthContext.Provider>
   );

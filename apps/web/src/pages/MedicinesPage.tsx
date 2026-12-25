@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Home, ChevronRight, Search, Building2, Pill, Package, ArrowRight } from 'lucide-react';
 import { formatInr } from '@sharma/shared';
+import { api } from '../lib/api';
 import { PublicLayout, getMedicineImage } from '../components/PublicLayout';
 
 const CATS = [
@@ -23,11 +24,7 @@ export function MedicinesPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['public-all-meds', search, category],
-    queryFn: async () => {
-      const res = await fetch(`/api/v1/public/catalog?search=${encodeURIComponent(search)}&category=${encodeURIComponent(category)}&limit=60`);
-      if (!res.ok) throw new Error('Failed to load catalogue');
-      return res.json();
-    },
+    queryFn: () => api(`/public/catalog?search=${encodeURIComponent(search)}&category=${encodeURIComponent(category)}&limit=60`),
   });
 
   const medicines = data?.medicines ?? [];
