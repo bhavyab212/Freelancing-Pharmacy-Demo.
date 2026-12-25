@@ -12,8 +12,7 @@ build/
 .env.local
 .env.*.local
 
-# Local database & runtime artifacts
-data/*.db
+# Local database runtime artifacts (committed demo DB: data/sharma-pharmacy.db)
 data/*.db-shm
 data/*.db-wal
 data/backups/

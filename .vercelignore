@@ -1,4 +1,7 @@
-data/
+data/backups/
+data/uploads/
+data/*.db-shm
+data/*.db-wal
 ui-references/
 tests/
 docs/
