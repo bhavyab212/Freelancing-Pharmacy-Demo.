@@ -1,0 +1,22 @@
+# Optional PostgreSQL 16 service for production-parity testing / migration
+# Local demo runs out-of-the-box with built-in SQLite (see docs/DECISIONS.md AD-001)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sharma_pharmacy
+      POSTGRES_USER: sharma_app
+      POSTGRES_PASSWORD: change_me_local_only
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sharma_app -d sharma_pharmacy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

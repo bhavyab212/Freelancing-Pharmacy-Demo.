@@ -1,0 +1,34 @@
+{
+  "name": "sharma-medical-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev -w @sharma/api\" \"npm run dev -w @sharma/web\"",
+    "dev:api": "npm run dev -w @sharma/api",
+    "dev:web": "npm run dev -w @sharma/web",
+    "build": "npm run build -w @sharma/shared && npm run build -w @sharma/api && npm run build -w @sharma/web",
+    "start": "npm run start -w @sharma/api",
+    "db:migrate": "npm run db:migrate -w @sharma/api",
+    "db:seed": "npm run db:seed -w @sharma/api",
+    "db:reset-demo": "npm run db:reset-demo -w @sharma/api",
+    "typecheck": "npm run typecheck -w @sharma/shared && npm run typecheck -w @sharma/api && npm run typecheck -w @sharma/web",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
